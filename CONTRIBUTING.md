@@ -26,6 +26,21 @@ configured. Before opening a PR, run `./test.sh` from the repo root; it's a
 real test suite yet, so manual verification against a live Discord bot is
 expected for behavior changes.
 
+### The pre-push hook
+
+`hooks/pre-push` runs the box-local public-mirror word scan over the commits
+being pushed and refuses the push on a hit. Enable it once per clone with
+`git config core.hooksPath hooks` (worktrees share the setting). This
+repository is mirrored to public GitHub and branches are pushed there before
+the refinery merges them, so the refinery's own run of the same scan at merge
+comes too late to keep a branch private; GitHub keeps serving a pushed sha even
+after the branch is deleted. The hook carries no word list and no matching of
+its own: it invokes the scanner at `$POGO_HOME/bin/public-mirror-scan` (or
+`~/.pogo/bin/public-mirror-scan`) through the refinery's extra-gate interface,
+and is a silent no-op on any machine where that scanner is absent. It is a port
+of pogo's `hooks/pre-push`; keep the two in step. Tests:
+`tests/test_prepush_hook.py`.
+
 ### Temp directories in tests
 
 Tests must not call `tempfile.mkdtemp()` or `tempfile.TemporaryDirectory()`

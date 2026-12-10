@@ -379,6 +379,15 @@ opt-in: with no new keys set, bridget behaves exactly as v1.x did.
 
 ### Added
 
+- **`hooks/pre-push`: the public-mirror word scan now runs at push, not only at
+  merge (mg-b8074).** bridget had no tracked hooks, so a branch carrying a word
+  from the box-local public-mirror word list reached public GitHub before the
+  refinery's merge-time scan could see it, and GitHub keeps serving a pushed sha
+  after the branch is deleted. The hook is a port of pogo's (mg-13ba5): it runs
+  the box-local scanner over the commits being pushed and refuses on a hit, and
+  is a silent no-op where the scanner is absent. Enabled with
+  `git config core.hooksPath hooks`. Tests: `tests/test_prepush_hook.py`.
+
 - **`bridget-prune`: a daily prune of the log channel (mg-eb78f).** Daniel,
   after the one-off cleanup of 1842 messages (mg-34438): "this is worth doing
   automatically". A standalone script plus its own LaunchAgent

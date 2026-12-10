@@ -173,6 +173,14 @@ python3 tests/test_secrets.py
 # stdout or the log. No live Discord.
 python3 -m py_compile bridget-prune
 python3 tests/test_prune.py
+# hooks/pre-push (mg-b8074, ported from pogo's mg-13ba5): branches reach public
+# GitHub at push, and the refinery's public-mirror word scan runs only at merge,
+# too late to take a pushed sha back. Drives real pushes into a local bare
+# remote with a stub scanner keyed on a test-only token: refuse (message and
+# added line), clean pass with the scanned range asserted, update range,
+# fallback location, setup error, missing base, deletion, and the silent no-op
+# when the box-local scanner is absent. No network.
+python3 tests/test_prepush_hook.py
 # Drives the real script under a venv that provably lacks discord.py, so the
 # re-exec into ~/.pogo/venv-bridget is exercised, not just described.
 python3 tests/test_venv_reexec.py
